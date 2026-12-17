@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.Titimangsa" parent="android:Theme.Material.NoActionBar">
+        <item name="android:statusBarColor">#3D2314</item>
+        <item name="android:navigationBarColor">#15110E</item>
+        <item name="android:windowBackground">#15110E</item>
+    </style>
+</resources>
