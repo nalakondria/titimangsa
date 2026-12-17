@@ -1,0 +1,11 @@
+{
+  "name": "titimangsa",
+  "version": "1.0.0",
+  "description": "Gregorian, Hijri, Javanese and Balinese calendar with weton, wuku, Purnama/Tilem and recurring reminders",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "test": "node --test test/*.test.mjs",
+    "start": "python3 -m http.server 8080"
+  }
+}

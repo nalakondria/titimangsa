@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Titimangsa</title>
+<meta name="claude:search" content="A combined calendar showing Gregorian, Hijri (Islamic), Javanese and Balinese dates side by side, with pasaran, weton and neptu, wuku, Balinese wewaran and sasih, Purnama and Tilem, and Indonesian holidays. People browse months, open any day for full detail, list special days for a year, and set recurring reminders by weton, wuku, Hijri or Javanese date, or special days, with calendar (.ics) export. Styled like an Indonesian printed wall calendar with red Sundays and pasaran under each date.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="src/styles.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap top-in">
+    <div class="brand">
+      <h1>Titimangsa</h1>
+      <p>Masehi · Hijriyah · Jawa · Bali</p>
+    </div>
+    <nav class="tabs" aria-label="Views">
+      <a href="#calendar" data-view="calendar">Calendar</a>
+      <a href="#events" data-view="events">Special days</a>
+      <a href="#reminders" data-view="reminders">Reminders</a>
+      <a href="#prefs" data-view="prefs">Settings</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <section id="v-calendar" class="view">
+    <div class="cal-layout">
+      <div class="cal-main">
+        <div class="month-bar">
+          <button class="icon" id="prev" aria-label="Previous month">‹</button>
+          <div class="month-title">
+            <h2 id="month-name">Calendar</h2>
+            <p id="month-sub"></p>
+          </div>
+          <button class="icon" id="next" aria-label="Next month">›</button>
+          <div class="month-tools">
+            <button id="today">Today</button>
+            <input type="date" id="jump" aria-label="Go to date">
+          </div>
+        </div>
+        <div class="grid-head" aria-hidden="true">
+          <span class="sun">Min</span><span>Sen</span><span>Sel</span><span>Rab</span><span>Kam</span><span>Jum</span><span>Sab</span>
+        </div>
+        <div class="grid" id="grid" role="grid"></div>
+        <div class="legend">
+          <span><i class="c-holiday"></i>National holiday</span>
+          <span><i class="c-islam"></i>Islamic</span>
+          <span><i class="c-jawa"></i>Javanese</span>
+          <span><i class="c-bali"></i>Balinese</span>
+          <span><i class="moon full"></i>Purnama Bali</span>
+          <span><i class="moon new"></i>Tilem Bali</span>
+          <span><i class="rem-dot"></i>Reminder</span>
+        </div>
+      </div>
+      <aside class="detail" id="detail" aria-live="polite"></aside>
+    </div>
+  </section>
+
+  <section id="v-events" class="view" hidden>
+    <div class="ev-bar">
+      <h2>Special days</h2>
+      <div class="ev-tools">
+        <button class="icon" id="ev-prev" aria-label="Previous year">‹</button>
+        <strong id="ev-year"></strong>
+        <button class="icon" id="ev-next" aria-label="Next year">›</button>
+      </div>
+      <div class="chips" id="ev-filter"></div>
+    </div>
+    <div id="ev-list" class="ev-list"></div>
+  </section>
+
+  <section id="v-reminders" class="view" hidden>
+    <div class="rem-layout">
+      <div>
+        <div class="rem-bar">
+          <h2>Reminders</h2>
+          <button class="primary" id="rem-new">New reminder</button>
+        </div>
+        <div id="rem-list"></div>
+        <div class="rem-io">
+          <button id="ics-dl">Download .ics</button>
+          <button id="ics-copy">Copy .ics</button>
+          <button id="json-copy">Copy backup (JSON)</button>
+          <label class="file-btn">Import backup<input type="file" id="json-in" accept=".json,application/json"></label>
+        </div>
+        <p class="note" id="rem-status"></p>
+      </div>
+      <form id="rem-form" class="rem-form" hidden>
+        <h3 id="rem-form-title">New reminder</h3>
+        <label>Title<input id="f-title" required maxlength="120" placeholder="Puasa Ayyamul Bidh"></label>
+        <label>Notes<textarea id="f-notes" rows="2" maxlength="500"></textarea></label>
+        <label>Repeats<select id="f-type"></select></label>
+        <div id="f-params" class="params"></div>
+        <div class="row3">
+          <label>Starts<input type="date" id="f-start" required></label>
+          <label>Time<input type="time" id="f-time" value="07:00" required></label>
+          <label>Remind before<select id="f-lead">
+            <option value="0">At time</option><option value="10">10 min</option><option value="30">30 min</option>
+            <option value="60">1 hour</option><option value="180">3 hours</option><option value="720">12 hours</option><option value="1440">1 day</option>
+          </select></label>
+        </div>
+        <div class="row3">
+          <label>Ends<select id="f-end">
+            <option value="never">Never</option><option value="until">On date</option><option value="count">After N times</option>
+          </select></label>
+          <label id="f-until-l" hidden>Until<input type="date" id="f-until"></label>
+          <label id="f-count-l" hidden>Times<input type="number" id="f-count" min="1" max="999" value="10"></label>
+        </div>
+        <div class="preview"><strong>Next dates</strong><ol id="f-preview"></ol></div>
+        <div class="form-actions">
+          <button type="submit" class="primary">Save</button>
+          <button type="button" id="f-cancel">Cancel</button>
+          <button type="button" id="f-delete" class="danger" hidden>Delete</button>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <section id="v-prefs" class="view" hidden>
+    <h2>Settings</h2>
+    <div class="prefs">
+      <label>Hijri date correction
+        <select id="p-hijri">
+          <option value="-2">−2 days</option><option value="-1">−1 day (date later, e.g. Kemenag isbat)</option>
+          <option value="0">0 (tabular)</option><option value="1">+1 day</option><option value="2">+2 days</option>
+        </select>
+        <small>The Hijri date uses the arithmetic (tabular) calendar. Indonesia's official Ramadhan, Syawal and Dzulhijjah dates come from sidang isbat and can differ by a day. Use −1 if the official month began a day after the tabular one.</small>
+      </label>
+      <label>Javanese kurup
+        <select id="p-kurup">
+          <option value="asapon">Asapon (standard, Kraton)</option>
+          <option value="aboge">Aboge (Islam Aboge communities)</option>
+        </select>
+        <small>Since 1936 the courts use kurup Asapon. Aboge communities still count without the 1936 correction, so their dates fall one day later.</small>
+      </label>
+      <label>Time zone for moon phases
+        <select id="p-tz">
+          <option value="7">WIB (UTC+7)</option><option value="8">WITA (UTC+8)</option><option value="9">WIT (UTC+9)</option>
+        </select>
+      </label>
+      <div>
+        <strong>Notifications</strong>
+        <p class="note" id="p-notif-status"></p>
+        <button id="p-notif">Allow browser notifications</button>
+        <small>Browser notifications only fire while this page is open. For alerts when it is closed, use Download .ics on the Reminders tab and import it into Google Calendar, Apple Calendar or Outlook.</small>
+      </div>
+      <div>
+        <strong>Storage</strong>
+        <p class="note" id="p-storage"></p>
+      </div>
+    </div>
+    <details class="about">
+      <summary>How dates are calculated, and their limits</summary>
+      <ul>
+        <li><b>Pasaran, weton, neptu, wuku:</b> exact cycles of 5, 35 and 210 days. Reference days: 17 Aug 1945 Jumat Legi, Galungan 23 Apr 2025 Buda Kliwon Dungulan.</li>
+        <li><b>Javanese lunar calendar:</b> Sultan Agung's calendar, 8-year windu (2,835 days), year lengths 354/355 (Ehe, Dal and Jimakir have 355), kurup Asapon from 1 Sura Alip 1867 = 24 Mar 1936.</li>
+        <li><b>Purnama Jawa / Tilem Jawa:</b> as configured for this app: days 13–15 of each Javanese month, and its last 3 days. These are ranges, not the exact moon phase; the astronomical full and new moon are shown separately.</li>
+        <li><b>Hijri:</b> tabular 30-year cycle, adjustable by ±2 days.</li>
+        <li><b>Balinese sasih (Purnama, Tilem, penanggal, pangelong):</b> pengalantaka Eka Sungsang ke Pahing with a ngunaratri every 63 days, fitted to every Nyepi from 2006 to 2026. Valid from about 2000. The weekday the ngunaratri falls on is fitted, so a ngunaratri day can be off by one. When a Balinese year has 13 months, the extra (nampih) month is shown after Sadha; the official calendar may place it elsewhere.</li>
+        <li><b>Moon phases:</b> Meeus' algorithm, accurate to a few minutes.</li>
+        <li>Holidays shown are the fixed national ones plus Islamic, Javanese and Balinese days computed here. Imlek, Waisak, Good Friday, Ascension and government joint leave days (cuti bersama) are not included.</li>
+      </ul>
+    </details>
+  </section>
+</main>
+
+<div id="toasts" class="toasts" aria-live="assertive"></div>
+<script type="module" src="src/app.js"></script>
+</body>
+</html>
