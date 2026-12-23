@@ -29,7 +29,12 @@ class RescheduleReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         val result = goAsync()
         thread {
-            try { Scheduler.rescheduleAll(context) } finally { result.finish() }
+            try {
+                Scheduler.rescheduleAll(context)
+                TitimangsaWidget.updateAll(context)
+            } finally {
+                result.finish()
+            }
         }
     }
 }

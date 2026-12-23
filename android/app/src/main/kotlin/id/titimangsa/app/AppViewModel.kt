@@ -26,6 +26,12 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     /** Bumped when cached day data becomes stale. */
     var version by mutableIntStateOf(0); private set
 
+    /** Active bottom-nav tab index (0 = Daily main page). */
+    var activeTab by mutableIntStateOf(0)
+
+    /** When non-null, shows DayDetailScreen for this JDN over the tabbed scaffold. */
+    var detailJdn by mutableStateOf<Int?>(null); private set
+
     /** Set by "Buat pengingat dari hari ini" so the reminders tab opens the editor. */
     var pendingNewReminder by mutableStateOf(false)
 
@@ -42,6 +48,27 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         year = g.year; month = g.month
     }
 
+    fun openDetail(j: Int) {
+        select(j)
+        detailJdn = j
+    }
+
+    fun closeDetail() {
+        detailJdn = null
+    }
+
+    fun openFromWidget(jdn: Int, openDetail: Boolean) {
+        select(jdn)
+        if (openDetail) {
+            detailJdn = jdn
+        } else {
+            detailJdn = null
+            activeTab = 0
+        }
+    }
+
+    fun shiftDay(delta: Int) = select(selected + delta)
+
     fun shiftMonth(delta: Int) {
         var m = month + delta; var y = year
         while (m < 1) { m += 12; y-- }
@@ -54,19 +81,28 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         settings = s
         store.saveSettings(s)
         cache.clear(); version++
-        viewModelScope.launch(Dispatchers.Default) { Scheduler.rescheduleAll(getApplication()) }
+        viewModelScope.launch(Dispatchers.Default) {
+            Scheduler.rescheduleAll(getApplication())
+            TitimangsaWidget.updateAll(getApplication())
+        }
     }
 
     fun saveReminder(r: Reminder) {
         reminders = reminders.filter { it.id != r.id } + r
         store.saveReminders(reminders)
-        viewModelScope.launch(Dispatchers.Default) { Scheduler.schedule(getApplication(), r, store) }
+        viewModelScope.launch(Dispatchers.Default) {
+            Scheduler.schedule(getApplication(), r, store)
+            TitimangsaWidget.updateAll(getApplication())
+        }
     }
 
     fun deleteReminder(r: Reminder) {
         reminders = reminders.filter { it.id != r.id }
         store.saveReminders(reminders)
         Scheduler.cancel(getApplication(), r)
+        viewModelScope.launch(Dispatchers.Default) {
+            TitimangsaWidget.updateAll(getApplication())
+        }
     }
 
     /** Reminder occurrences per day in a range, computed off the main thread. */
@@ -84,7 +120,10 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     fun restoreJson(text: String): Int {
         val n = store.restoreJson(text)
         reminders = store.reminders()
-        viewModelScope.launch(Dispatchers.Default) { Scheduler.rescheduleAll(getApplication()) }
+        viewModelScope.launch(Dispatchers.Default) {
+            Scheduler.rescheduleAll(getApplication())
+            TitimangsaWidget.updateAll(getApplication())
+        }
         return n
     }
 

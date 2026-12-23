@@ -2,4 +2,5 @@
 <resources>
     <string name="app_name">Titimangsa</string>
     <string name="channel_name">Pengingat</string>
+    <string name="widget_description">Tanggal harian Masehi, Pasaran, Jawa, Hijriyah, dan Bali</string>
 </resources>
