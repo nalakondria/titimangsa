@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="widget_bg">#1E1814</color>
+    <color name="widget_border">#3A3028</color>
+    <color name="widget_header">#3D2314</color>
+    <color name="widget_header_holiday">#9E1027</color>
+    <color name="widget_header_ink">#F6EADF</color>
+    <color name="widget_header_chip">#33FFFFFF</color>
+    <color name="widget_text">#F3EDE7</color>
+    <color name="widget_text_muted">#B8ABA0</color>
+    <color name="widget_holiday">#FF6B7D</color>
+    <color name="widget_badge_bg">#E2A868</color>
+    <color name="widget_badge_ink">#2B170C</color>
+    <color name="widget_event_bg">#2B231D</color>
+    <color name="widget_divider">#3A3028</color>
+</resources>
